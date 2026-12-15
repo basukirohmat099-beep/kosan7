@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2a1046">
+  <title>Kosan 7 | Game Horor Web</title>
+  <meta name="description" content="Kosan 7: game horor 2D di browser, paling enak dimainkan di HP landscape. Temukan tiga catatan, nyalakan sakelar, dan keluar sebelum dia menemukanmu.">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="stage">
+    <header class="hud glass" aria-label="HUD">
+      <div class="hud-item"><span>Waktu</span><strong id="timer">00:00</strong></div>
+      <div class="hud-item"><span>Catatan</span><strong id="notesText">0/3</strong></div>
+      <div class="hud-item battery">
+        <span>Senter <b id="batteryText">100%</b></span>
+        <div class="batt" aria-hidden="true">
+          <div class="batt-fill" id="battFill"><i></i></div>
+          <img src="assets/img/battery.png" alt="">
+        </div>
+      </div>
+      <div class="hud-item"><span>Status</span><strong id="status">Senter menyala</strong></div>
+    </header>
+
+    <div class="view">
+      <div id="game" role="img" aria-label="Area permainan Kosan 7"></div>
+      <div id="veil" class="veil" hidden><span>Kamu bersembunyi. Tahan napas.</span></div>
+      <p id="hint" class="hint" aria-live="polite"></p>
+      <p id="threat" class="threat" aria-live="polite">Tenang...</p>
+      <p id="msg" class="msg glass" hidden></p>
+
+      <section id="notePanel" class="note glass" hidden>
+        <span class="tag" id="noteCount">Catatan 0/3</span>
+        <p id="noteText"></p>
+        <button type="button" id="noteClose" class="btn btn-sm">Tutup</button>
+      </section>
+
+      <div id="joy" class="joy" aria-label="Joystick gerak"><div id="knob" class="knob"></div></div>
+      <div class="actions">
+        <button type="button" id="btnFlash" class="btn round" aria-label="Senter">Senter</button>
+        <button type="button" id="btnAct" class="btn round btn-wa" aria-label="Interaksi">E</button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>Kosan 7</span>
+      <button type="button" id="btnMute" class="btn btn-sm">Suara: nyala</button>
+      <span class="keys">WASD gerak · Shift lari · E interaksi · F senter · P jeda · M suara</span>
+    </footer>
+  </main>
+
+  <div id="rotate" class="rotate" aria-live="polite">
+    <div class="rotate-icon" aria-hidden="true"></div>
+    <p>Putar HP ke mode landscape untuk bermain.</p>
+  </div>
+
+  <!-- PERINGATAN (tetap ada, tombolnya sekarang Mengerti) -->
+  <section class="screen opaque" data-screen="warn" hidden>
+    <div class="card glass">
+      <span class="tag">Peringatan</span>
+      <h2>Baca dulu sebelum masuk</h2>
+      <p>Game ini berisi <b>jumpscare</b> dan <b>suara keras</b>. Suasananya gelap dan menegangkan. Tidak ada darah atau gore.</p>
+      <p class="warn">Sebaiknya main dengan volume sedang atau pakai headphone, dan jangan main sambil terburu-buru.</p>
+      <button type="button" id="btnMengerti" class="btn btn-wa btn-block">Mengerti</button>
+    </div>
+  </section>
+
+  <!-- LAYAR UTAMA -->
+  <section class="screen opaque" data-screen="home" hidden>
+    <div class="home">
+      <div class="home-left">
+        <div class="logo-stack">
+          <span class="kicker">Game horor web</span>
+          <h1>KOSAN<span>7</span></h1>
+        </div>
+        <canvas id="homeCanvas" class="home-canvas" aria-label="Karakter dan hantu"></canvas>
+        <p id="homeBest" class="best"></p>
+      </div>
+      <div class="home-right">
+        <button type="button" id="btnMain" class="big-btn main">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
+          <span>Main</span>
+        </button>
+        <button type="button" id="btnHowHome" class="big-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+          <span>Cara Main</span>
+        </button>
+        <button type="button" id="btnSettingsHome" class="big-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <span>Pengaturan</span>
+        </button>
+        <button type="button" id="btnAboutHome" class="big-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+          <span>Tentang</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARA MAIN -->
+  <section class="screen opaque" data-screen="how" hidden>
+    <div class="card glass">
+      <div class="sheet-head"><h2>Cara Main</h2><button type="button" class="btn btn-sm" data-back>Kembali</button></div>
+      <p>Tujuanmu: temukan <b>3 catatan</b>, nyalakan <b>sakelar utama</b> di lobi, lalu keluar lewat <b>pintu depan</b>.</p>
+      <p>Di HP: joystick kiri untuk jalan. Tombol Senter untuk lampu, tombol E untuk berinteraksi.</p>
+      <p>Di PC: WASD atau panah untuk jalan, Shift untuk lari (pakai stamina, tapi suaramu terdengar lebih jauh), F untuk senter, E untuk interaksi, P untuk jeda.</p>
+      <p>Senter punya baterai. Isi lagi di stopkontak dengan menekan E dan diam sampai penuh.</p>
+      <p>Lemari bisa dipakai untuk bersembunyi. Dekati lalu tekan E. Tekan E lagi untuk keluar.</p>
+      <p>Hantu tidur di kamarnya. Kalau terkena senter atau mendengar langkahmu dari dekat, dia akan mengejar.</p>
+    </div>
+  </section>
+
+  <!-- PENGATURAN -->
+  <section class="screen opaque" data-screen="settings" hidden>
+    <div class="card glass wide">
+      <div class="sheet-head"><h2>Pengaturan</h2><button type="button" class="btn btn-sm" data-back>Kembali</button></div>
+      <label class="row-set">
+        <span>Volume efek <b id="setSfxVal">90</b>%</span>
+        <input type="range" id="setSfx" min="0" max="100" step="5">
+      </label>
+      <label class="row-set">
+        <span>Volume suasana <b id="setAmbVal">50</b>%</span>
+        <input type="range" id="setAmb" min="0" max="100" step="5">
+      </label>
+      <label class="row-set check">
+        <span>Getaran layar saat jumpscare</span>
+        <input type="checkbox" id="setShake">
+      </label>
+      <button type="button" id="resetBest" class="btn btn-block">Hapus waktu terbaik</button>
+      <p id="resetMsg" class="best"></p>
+    </div>
+  </section>
+
+  <!-- TENTANG -->
+  <section class="screen opaque" data-screen="about" hidden>
+    <div class="card glass">
+      <div class="sheet-head"><h2>Tentang</h2><button type="button" class="btn btn-sm" data-back>Kembali</button></div>
+      <p><b>Kosan 7</b> adalah game horor 2D untuk browser, dibuat untuk dimainkan di HP landscape.</p>
+      <p>Versi 4.0, mesin Phaser 4 dengan Arcade Physics. Karakter dan hantu digambar sebagai sprite 2D. Suara efek dibuat dengan sintesis, dan bisa diganti dengan file di folder <code>assets/audio</code>.</p>
+      <p>Visual by Pann.</p>
+      <p class="warn">Berisi jumpscare dan suara keras. Tidak ada darah atau gore.</p>
+    </div>
+  </section>
+
+  <!-- PAUSE -->
+  <div id="pause" class="screen" hidden>
+    <div class="card glass small">
+      <h2>Jeda</h2>
+      <button type="button" id="btnResume" class="btn btn-wa btn-block">Lanjut</button>
+      <button type="button" id="btnMenuPause" class="btn btn-block">Menu Utama</button>
+    </div>
+  </div>
+
+  <!-- AKHIR -->
+  <div id="end" class="screen" hidden>
+    <div class="card glass small">
+      <h2 id="endTitle">-</h2>
+      <p id="endText"></p>
+      <button type="button" id="btnRetry" class="btn btn-wa btn-block">Main Lagi</button>
+      <button type="button" id="btnMenuEnd" class="btn btn-block">Menu Utama</button>
+    </div>
+  </div>
+
+  <script src="js/vendor/phaser.min.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/tiles.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
